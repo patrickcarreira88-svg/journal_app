@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal d'Apprentissage</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            border-left: 5px solid #3498db;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .identity-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .interest-scale {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .scale-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            width: 300px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .slider {
+            width: 300px;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e6ed;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .scale-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #3498db;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #7f8c8d;
+        }
+
+        .tab.active {
+            background: white;
+            color: #3498db;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .bloom-section h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .bloom-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .bloom-btn {
+            padding: 8px 16px;
+            background: #ecf0f1;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .bloom-btn:hover {
+            background: #d5dbdb;
+            transform: translateY(-2px);
+        }
+
+        .competency-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            background: #f8f9ff;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+
+        .competency-textarea:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .portfolio-section {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        .portfolio-section h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .evidence-upload {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            align-items: center;
+        }
+
+        .upload-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .evidence-list {
+            margin-top: 15px;
+        }
+
+        .evidence-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .evidence-item button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .reflection-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .reflection-column {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .reflection-column.positive {
+            border-left: 5px solid #27ae60;
+        }
+
+        .reflection-column.improvement {
+            border-left: 5px solid #e74c3c;
+        }
+
+        .reflection-column h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-primary:hover, .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .identity-grid, .reflection-columns {
+                grid-template-columns: 1fr;
+            }
+            
+            .scale-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Journal d'Apprentissage</h1>
+            <p>Réflexion et développement des compétences professionnelles</p>
+        </div>
+
+        <div class="form-container">
+            <!-- Section 1: Identité -->
+            <div class="section">
+                <h2>
+                    <div class="section-icon">👤</div>
+                    1. Identité de l'apprenant
+                </h2>
+                
+                <div class="identity-grid">
+                    <div class="form-group">
+                        <label for="firstName">Prénom</label>
+                        <input type="text" id="firstName" placeholder="Votre prénom">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lastName">Nom</label>
+                        <input type="text" id="lastName" placeholder="Votre nom de famille">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Activités réalisées -->
+            <div class="section">
+                <h2>
+                    <div class="section-icon">📝</div>
+                    2. Activités réalisées
+                </h2>
+                
+                <div class="form-group">
+                    <label for="tasks">Décrivez les tâches effectuées (journée/semaine)</label>
+                    <textarea id="tasks" placeholder="Détaillez les activités que vous avez accomplies, les projets sur lesquels vous avez travaillé, les situations rencontrées..."></textarea>
+                </div>
+
+                <div class="interest-scale">
+                    <label><strong>Évaluez votre niveau d'intérêt pour ces tâches (0-5) :</strong></label>
+                    <div class="scale-labels">
+                        <span>0 - Aucun</span>
+                        <span>1 - Faible</span>
+                        <span>2 - Moyen</span>
+                        <span>3 - Bon</span>
+                        <span>4 - Élevé</span>
+                        <span>5 - Très élevé</span>
+                    </div>
+                    <div class="scale-container">
+                        <input type="range" id="interestScale" class="slider" min="0" max="5" value="3">
+                        <div class="scale-value" id="scaleValue">3</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Compétences et connaissances -->
+            <div class="section">
+                <h2>
+                    <div class="section-icon">🎯</div>
+                    3. Compétences et connaissances
+                </h2>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('acquired')">Compétences acquises</button>
+                    <button class="tab" onclick="switchTab('future')">Connaissances à développer</button>
+                </div>
+
+                <!-- Onglet Compétences acquises -->
+                <div id="acquired-tab" class="tab-content active">
+                    <div class="bloom-section">
+                        <h4>Utilisez les verbes de la taxonomie de Bloom pour construire vos phrases :</h4>
+                        <p style="font-size: 0.9rem; color: #7f8c8d; margin-bottom: 10px;">
+                            Cliquez sur un verbe pour l'insérer dans votre texte, puis complétez votre analyse.
+                        </p>
+                        
+                        <div class="bloom-buttons" id="bloomAcquired">
+                            <button class="bloom-btn">Se rappeler</button>
+                            <button class="bloom-btn">Mémoriser</button>
+                            <button class="bloom-btn">Comprendre</button>
+                            <button class="bloom-btn">Interpréter</button>
+                            <button class="bloom-btn">Expliquer</button>
+                            <button class="bloom-btn">Appliquer</button>
+                            <button class="bloom-btn">Utiliser</button>
+                            <button class="bloom-btn">Démontrer</button>
+                            <button class="bloom-btn">Analyser</button>
+                            <button class="bloom-btn">Examiner</button>
+                            <button class="bloom-btn">Comparer</button>
+                            <button class="bloom-btn">Évaluer</button>
+                            <button class="bloom-btn">Critiquer</button>
+                            <button class="bloom-btn">Justifier</button>
+                            <button class="bloom-btn">Créer</button>
+                            <button class="bloom-btn">Concevoir</button>
+                            <button class="bloom-btn">Produire</button>
+                        </div>
+                        
+                        <textarea 
+                            id="competencyTextAcquired" 
+                            class="competency-textarea"
+                            placeholder="Exemple : Je sais analyser les documents douaniers pour identifier les risques potentiels. Je peux appliquer les procédures de contrôle selon les réglementations en vigueur..."
+                        ></textarea>
+                    </div>
+
+                    <div class="portfolio-section">
+                        <h4>🎓 Attribution aux compétences du portfolio</h4>
+                        <div class="form-group">
+                            <textarea id="portfolioAcquired" placeholder="Décrivez comment ces compétences s'intègrent dans votre portfolio professionnel..."></textarea>
+                        </div>
+                        
+                        <h4>📁 Preuves de travail</h4>
+                        <div class="evidence-upload">
+                            <input type="file" id="fileEvidenceAcquired" multiple style="display: none;">
+                            <button class="upload-btn" onclick="document.getElementById('fileEvidenceAcquired').click()">
+                                📎 Ajouter fichier
+                            </button>
+                            <input type="text" id="linkEvidenceAcquired" placeholder="Ou saisissez un lien..." style="flex: 1; padding: 10px; border: 2px solid #bdc3c7; border-radius: 8px;">
+                            <button class="upload-btn" onclick="addLink('acquired')">
+                                🔗 Ajouter lien
+                            </button>
+                        </div>
+                        <div class="evidence-list" id="evidenceListAcquired"></div>
+                    </div>
+                </div>
+
+                <!-- Onglet Connaissances à développer -->
+                <div id="future-tab" class="tab-content">
+                    <div class="bloom-section">
+                        <h4>Identifiez les connaissances à développer avec la taxonomie de Bloom :</h4>
+                        <p style="font-size: 0.9rem; color: #7f8c8d; margin-bottom: 10px;">
+                            Cliquez sur un verbe pour l'insérer, puis détaillez vos objectifs d'apprentissage.
+                        </p>
+                        
+                        <div class="bloom-buttons" id="bloomFuture">
+                            <button class="bloom-btn">Se rappeler</button>
+                            <button class="bloom-btn">Mémoriser</button>
+                            <button class="bloom-btn">Comprendre</button>
+                            <button class="bloom-btn">Interpréter</button>
+                            <button class="bloom-btn">Expliquer</button>
+                            <button class="bloom-btn">Appliquer</button>
+                            <button class="bloom-btn">Utiliser</button>
+                            <button class="bloom-btn">Démontrer</button>
+                            <button class="bloom-btn">Analyser</button>
+                            <button class="bloom-btn">Examiner</button>
+                            <button class="bloom-btn">Comparer</button>
+                            <button class="bloom-btn">Évaluer</button>
+                            <button class="bloom-btn">Critiquer</button>
+                            <button class="bloom-btn">Justifier</button>
+                            <button class="bloom-btn">Créer</button>
+                            <button class="bloom-btn">Concevoir</button>
+                            <button class="bloom-btn">Produire</button>
+                        </div>
+                        
+                        <textarea 
+                            id="competencyTextFuture" 
+                            class="competency-textarea"
+                            placeholder="Exemple : J'aimerais apprendre à évaluer plus efficacement les déclarations complexes. Je souhaite pouvoir créer des rapports d'analyse plus détaillés..."
+                            style="background: #fff8f3; border-color: #e67e22;"
+                        ></textarea>
+                    </div>
+
+                    <div class="portfolio-section">
+                        <h4>🎯 Plan de développement</h4>
+                        <div class="form-group">
+                            <textarea id="portfolioFuture" placeholder="Décrivez votre stratégie pour développer ces compétences, les ressources nécessaires, les échéances..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Réflexion -->
+            <div class="section">
+                <h2>
+                    <div class="section-icon">💭</div>
+                    4. Réflexion
+                </h2>
+
+                <div class="reflection-columns">
+                    <div class="reflection-column positive">
+                        <h4>✅ Ce qui a bien fonctionné</h4>
+                        <div class="form-group">
+                            <textarea id="positivePoints" placeholder="Identifiez vos réussites, les points forts, les stratégies efficaces, les compétences bien maîtrisées..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="reflection-column improvement">
+                        <h4>🔧 Points d'amélioration</h4>
+                        <div class="form-group">
+                            <textarea id="improvementPoints" placeholder="Identifiez les difficultés rencontrées, les axes d'amélioration, les compétences à renforcer, les stratégies à ajuster..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="downloadPDF()">📄 Générer PDF</button>
+                <button class="btn-secondary" onclick="sendByEmail()">📧 Envoyer par email</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let evidenceAcquired = [], evidenceFuture = [], uploadedFiles = {};
+        const INSTRUCTOR_EMAIL = "formateur@douane.ch";
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configuration du slider
+            const slider = document.getElementById('interestScale');
+            slider.addEventListener('input', function() {
+                document.getElementById('scaleValue').textContent = this.value;
+            });
+            
+            // Configuration des boutons Bloom
+            setupBloomButtons('bloomAcquired', 'competencyTextAcquired');
+            setupBloomButtons('bloomFuture', 'competencyTextFuture');
+            
+            // Configuration de l'upload
+            document.getElementById('fileEvidenceAcquired').addEventListener('change', function() {
+                handleFileUpload(this, 'acquired');
+            });
+            
+            // Chargement des données
+            loadData();
+        });
+
+        function setupBloomButtons(containerId, textareaId) {
+            const buttons = document.getElementById(containerId).querySelectorAll('.bloom-btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const textarea = document.getElementById(textareaId);
+                    const cursorPosition = textarea.selectionStart;
+                    const verb = this.textContent.toLowerCase() + ' ';
+                    
+                    textarea.value = textarea.value.substring(0, cursorPosition) + verb + textarea.value.substring(cursorPosition);
+                    textarea.focus();
+                    textarea.setSelectionRange(cursorPosition + verb.length, cursorPosition + verb.length);
+                    
+                    // Feedback visuel
+                    const bgColor = textareaId.includes('Future') ? '#fff3e0' : '#e8f5e8';
+                    textarea.style.backgroundColor = bgColor;
+                    setTimeout(() => {
+                        textarea.style.backgroundColor = textareaId.includes('Future') ? '#fff8f3' : '#f8f9ff';
+                    }, 300);
+                });
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tabName === 'acquired') {
+                document.querySelector('.tab:first-child').classList.add('active');
+                document.getElementById('acquired-tab').classList.add('active');
+            } else {
+                document.querySelector('.tab:last-child').classList.add('active');
+                document.getElementById('future-tab').classList.add('active');
+            }
+        }
+
+        function handleFileUpload(input, type) {
+            const files = input.files;
+            const evidenceList = type === 'acquired' ? evidenceAcquired : evidenceFuture;
+            
+            Array.from(files).forEach(file => {
+                const fileId = `${type}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedFiles[fileId] = {
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result,
+                        size: file.size
+                    };
+                };
+                reader.readAsDataURL(file);
+                
+                evidenceList.push({
+                    type: 'file',
+                    name: file.name,
+                    size: file.size,
+                    fileId: fileId
+                });
+            });
+            
+            updateEvidenceList(type);
+        }
+
+        function addLink(type) {
+            const input = document.getElementById(`linkEvidence${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            const link = input.value.trim();
+            
+            if (link) {
+                const evidenceList = type === 'acquired' ? evidenceAcquired : evidenceFuture;
+                evidenceList.push({
+                    type: 'link',
+                    name: link,
+                    url: link
+                });
+                
+                input.value = '';
+                updateEvidenceList(type);
+            }
+        }
+
+        function updateEvidenceList(type) {
+            const evidenceList = type === 'acquired' ? evidenceAcquired : evidenceFuture;
+            const container = document.getElementById(`evidenceList${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            
+            container.innerHTML = evidenceList.map((item, index) => `
+                <div class="evidence-item">
+                    <span>
+                        ${item.type === 'file' ? '📎' : '🔗'} ${item.name}
+                        ${item.size ? ` (${Math.round(item.size / 1024)}KB)` : ''}
+                    </span>
+                    <button onclick="removeEvidence('${type}', ${index})">❌</button>
+                </div>
+            `).join('');
+        }
+
+        function removeEvidence(type, index) {
+            const evidenceList = type === 'acquired' ? evidenceAcquired : evidenceFuture;
+            evidenceList.splice(index, 1);
+            updateEvidenceList(type);
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Récupération des données
+            const firstName = document.getElementById('firstName').value || 'Prénom non renseigné';
+            const lastName = document.getElementById('lastName').value || 'Nom non renseigné';
+            const tasks = document.getElementById('tasks').value || 'Aucune tâche décrite';
+            const interest = document.getElementById('interestScale').value;
+            const competencyTextAcquired = document.getElementById('competencyTextAcquired').value || 'Non renseigné';
+            const portfolioAcquired = document.getElementById('portfolioAcquired').value || 'Non renseigné';
+            const competencyTextFuture = document.getElementById('competencyTextFuture').value || 'Non renseigné';
+            const portfolioFuture = document.getElementById('portfolioFuture').value || 'Non renseigné';
+            const positivePoints = document.getElementById('positivePoints').value || 'Non renseigné';
+            const improvementPoints = document.getElementById('improvementPoints').value || 'Non renseigné';
+            
+            // Configuration PDF
+            const pageWidth = doc.internal.pageSize.width;
+            const pageHeight = doc.internal.pageSize.height;
+            const margin = 20;
+            const lineHeight = 7;
+            let currentY = margin;
+            
+            function addText(text, x, y, maxWidth = pageWidth - 2 * margin) {
+                const lines = doc.splitTextToSize(text, maxWidth);
+                doc.text(lines, x, y);
+                return y + (lines.length * lineHeight);
+            }
+            
+            function checkPageBreak(requiredSpace = 20) {
+                if (currentY + requiredSpace > pageHeight - margin) {
+                    doc.addPage();
+                    currentY = margin;
+                }
+            }
+            
+            try {
+                // En-tête
+                doc.setFontSize(20);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('JOURNAL D\'APPRENTISSAGE', margin, currentY);
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'normal');
+                currentY = addText(`Apprenant : ${firstName} ${lastName}`, margin, currentY + 10);
+                
+                doc.setFontSize(12);
+                currentY = addText(`Généré le : ${new Date().toLocaleDateString('fr-FR')}`, margin, currentY + 8);
+                currentY += 20;
+                
+                // Section 1: Activités
+                checkPageBreak(30);
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('1. ACTIVITÉS RÉALISÉES', margin, currentY);
+                currentY += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                currentY = addText(`Tâches effectuées : ${tasks}`, margin, currentY);
+                currentY += 10;
+                currentY = addText(`Niveau d'intérêt : ${interest}/5`, margin, currentY);
+                currentY += 20;
+                
+                // Section 2: Compétences acquises
+                checkPageBreak(40);
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('2. COMPÉTENCES ET CONNAISSANCES', margin, currentY);
+                currentY += 10;
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('2.1 Compétences acquises', margin, currentY);
+                currentY += 8;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                currentY = addText(`Analyse des compétences : ${competencyTextAcquired}`, margin, currentY);
+                currentY += 10;
+                currentY = addText(`Attribution au portfolio : ${portfolioAcquired}`, margin, currentY);
+                currentY += 8;
+                
+                // Preuves de travail acquises
+                if (evidenceAcquired.length > 0) {
+                    doc.setFont(undefined, 'bold');
+                    currentY = addText('Preuves de travail :', margin, currentY);
+                    doc.setFont(undefined, 'normal');
+                    currentY += 5;
+                    
+                    for (let evidence of evidenceAcquired) {
+                        currentY = addText(`• ${evidence.name} (${evidence.type})`, margin + 5, currentY);
+                        
+                        if (evidence.type === 'file' && evidence.fileId && uploadedFiles[evidence.fileId]) {
+                            const file = uploadedFiles[evidence.fileId];
+                            
+                            if (file.type.startsWith('image/')) {
+                                try {
+                                    checkPageBreak(100);
+                                    const imgFormat = file.type.includes('png') ? 'PNG' : 'JPEG';
+                                    doc.addImage(file.data, imgFormat, margin + 10, currentY + 3, 150, 100);
+                                    currentY += 110;
+                                } catch (e) {
+                                    currentY = addText(`  [Image: ${file.name} - Erreur d'affichage]`, margin + 10, currentY);
+                                    currentY += 5;
+                                }
+                            } else if (file.type === 'application/pdf') {
+                                doc.setFont(undefined, 'italic');
+                                currentY = addText(`  [PDF joint: ${file.name}]`, margin + 10, currentY);
+                                doc.setFont(undefined, 'normal');
+                                currentY += 5;
+                            } else {
+                                currentY = addText(`  [Fichier joint: ${file.name}]`, margin + 10, currentY);
+                                currentY += 5;
+                            }
+                        } else if (evidence.type === 'link') {
+                            currentY = addText(`  Lien: ${evidence.url}`, margin + 10, currentY);
+                            currentY += 5;
+                        } else {
+                            currentY += 5;
+                        }
+                    }
+                }
+                currentY += 15;
+                
+                // Section 2.2: Connaissances à développer
+                checkPageBreak(30);
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('2.2 Connaissances à développer', margin, currentY);
+                currentY += 8;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                currentY = addText(`Objectifs d'apprentissage : ${competencyTextFuture}`, margin, currentY);
+                currentY += 10;
+                currentY = addText(`Plan de développement : ${portfolioFuture}`, margin, currentY);
+                currentY += 20;
+                
+                // Section 3: Réflexion
+                checkPageBreak(40);
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('3. RÉFLEXION', margin, currentY);
+                currentY += 10;
+                
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('3.1 Ce qui a bien fonctionné', margin, currentY);
+                currentY += 8;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                currentY = addText(positivePoints, margin, currentY);
+                currentY += 15;
+                
+                checkPageBreak(30);
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                currentY = addText('3.2 Points d\'amélioration', margin, currentY);
+                currentY += 8;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                currentY = addText(improvementPoints, margin, currentY);
+                
+                // Pied de page
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setFont(undefined, 'italic');
+                    doc.text(`Page ${i}/${pageCount} - Journal d'Apprentissage ${firstName} ${lastName} - ${new Date().toLocaleDateString('fr-FR')}`, 
+                             margin, pageHeight - 10);
+                }
+                
+                return doc;
+                
+            } catch (error) {
+                alert('Erreur lors de la génération du PDF.');
+                return null;
+            }
+        }
+
+        function downloadPDF() {
+            const doc = generatePDF();
+            if (doc) {
+                const firstName = document.getElementById('firstName').value || 'Apprenant';
+                const lastName = document.getElementById('lastName').value || 'Inconnu';
+                const fileName = `Journal_Apprentissage_${firstName}_${lastName}_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                alert('PDF généré avec succès !');
+            }
+        }
+
+        function sendByEmail() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            
+            if (!firstName || !lastName) {
+                alert('Veuillez renseigner votre nom et prénom avant d\'envoyer par email.');
+                return;
+            }
+            
+            const doc = generatePDF();
+            if (!doc) return;
+            
+            // Téléchargement du PDF
+            const pdfBlob = doc.output('blob');
+            const fileName = `Journal_Apprentissage_${firstName}_${lastName}_${new Date().toISOString().split('T')[0]}.pdf`;
+            const url = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            // Ouverture de l'email
+            const subject = encodeURIComponent(`Journal d'apprentissage - ${firstName} ${lastName}`);
+            const body = encodeURIComponent(`Bonjour,
+
+Veuillez trouver ci-joint mon journal d'apprentissage complété.
+
+Informations :
+- Apprenant : ${firstName} ${lastName}
+- Date de soumission : ${new Date().toLocaleDateString('fr-FR')}
+
+Cordialement,
+${firstName} ${lastName}`);
+            
+            window.location.href = `mailto:${INSTRUCTOR_EMAIL}?subject=${subject}&body=${body}`;
+            alert(`Email préparé et PDF téléchargé !\n\nVeuillez attacher le fichier "${fileName}" à votre email.`);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('journalData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    
+                    if (data.firstName) document.getElementById('firstName').value = data.firstName;
+                    if (data.lastName) document.getElementById('lastName').value = data.lastName;
+                    if (data.tasks) document.getElementById('tasks').value = data.tasks;
+                    if (data.interest) {
+                        document.getElementById('interestScale').value = data.interest;
+                        document.getElementById('scaleValue').textContent = data.interest;
+                    }
+                    if (data.competencyTextAcquired) document.getElementById('competencyTextAcquired').value = data.competencyTextAcquired;
+                    if (data.portfolioAcquired) document.getElementById('portfolioAcquired').value = data.portfolioAcquired;
+                    if (data.competencyTextFuture) document.getElementById('competencyTextFuture').value = data.competencyTextFuture;
+                    if (data.portfolioFuture) document.getElementById('portfolioFuture').value = data.portfolioFuture;
+                    if (data.positivePoints) document.getElementById('positivePoints').value = data.positivePoints;
+                    if (data.improvementPoints) document.getElementById('improvementPoints').value = data.improvementPoints;
+                    
+                    if (data.evidenceAcquired) {
+                        evidenceAcquired = data.evidenceAcquired;
+                        updateEvidenceList('acquired');
+                    }
+                } catch (e) {
+                    // Erreur silencieuse
+                }
+            }
+        }
+
+        // Auto-sauvegarde toutes les 30 secondes
+        setInterval(() => {
+            try {
+                const data = {
+                    firstName: document.getElementById('firstName')?.value || '',
+                    lastName: document.getElementById('lastName')?.value || '',
+                    tasks: document.getElementById('tasks')?.value || '',
+                    interest: document.getElementById('interestScale')?.value || 3,
+                    competencyTextAcquired: document.getElementById('competencyTextAcquired')?.value || '',
+                    portfolioAcquired: document.getElementById('portfolioAcquired')?.value || '',
+                    competencyTextFuture: document.getElementById('competencyTextFuture')?.value || '',
+                    portfolioFuture: document.getElementById('portfolioFuture')?.value || '',
+                    positivePoints: document.getElementById('positivePoints')?.value || '',
+                    improvementPoints: document.getElementById('improvementPoints')?.value || '',
+                    evidenceAcquired,
+                    evidenceFuture
+                };
+                
+                localStorage.setItem('journalData', JSON.stringify(data));
+            } catch (e) {
+                // Erreur silencieuse
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
